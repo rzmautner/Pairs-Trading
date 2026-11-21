@@ -1,0 +1,3 @@
+# Install everything (package in editable mode + dev tools):
+#   pip install -r requirements.txt
+-e .[dev]

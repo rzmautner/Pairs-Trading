@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pairs-trading"
+version = "0.1.0"
+description = "Cointegration-based pairs trading research: screening, Engle-Granger tests, walk-forward backtests."
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "statsmodels",
+    "yfinance",
+    "matplotlib",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ipykernel", "jinja2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
