@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "pairs-trading"
 version = "0.1.0"
 description = "Cointegration-based pairs trading research: screening, Engle-Granger tests, walk-forward backtests."
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 dependencies = [
     "numpy",
     "pandas",
