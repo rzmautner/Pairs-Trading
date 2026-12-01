@@ -29,7 +29,7 @@ tests/                             # offline tests on synthetic cointegrated dat
    code Pairs-Trading
    ```
 2. Accept the recommended extensions (Python, Jupyter, Claude Code).
-3. Create a virtual environment and install the project (Python ≥ 3.10):
+3. Create a virtual environment and install the project (Python ≥ 3.9):
    ```bash
    python3 -m venv .venv
    ```
