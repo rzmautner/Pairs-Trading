@@ -54,6 +54,19 @@ def test_presets_and_stop_stays_above_entry(app):
     assert not app.exception
 
 
+def test_example_pairs(app):
+    from pairs_trading import load_universe
+    app.selectbox(key="sector_a").set_value("Energy").run()
+    examples = [b.key for b in app.button if b.key and b.key.startswith("example_")]
+    assert len(examples) == 6
+    for key in examples:
+        _, a, b = key.split("_")
+        app.button(key=key).click().run()
+        assert not app.exception and not app.error
+        assert (app.selectbox(key="a").value, app.selectbox(key="b").value) == (a, b)
+        assert {a, b} <= set(load_universe().index)
+
+
 def test_swap_and_sector_filter(app):
     app.selectbox(key="sector_a").set_value("Energy").run()
     assert app.selectbox(key="a").value == "HD"             # filtering keeps the chosen stock

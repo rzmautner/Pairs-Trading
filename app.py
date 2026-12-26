@@ -16,6 +16,12 @@ PRESETS = {"Cautious": (2.5, 3.5), "Balanced": (2.0, 4.0), "Active": (1.5, 5.0)}
 YEAR_END = {"keep": "Keep it open, with its original yardstick",
             "update": "Keep it open, but update the yardstick",
             "close": "Close it"}
+EXAMPLES = [("🔨 Home Depot + Sherwin-Williams", "HD", "SHW"),
+            ("⚡ Coca-Cola + Duke Energy", "KO", "DUK"),
+            ("💻 Apple + Microsoft", "AAPL", "MSFT"),
+            ("🥤 Coca-Cola + PepsiCo", "KO", "PEP"),
+            ("💳 Visa + Mastercard", "V", "MA"),
+            ("🛢️ ExxonMobil + Chevron", "XOM", "CVX")]
 ANY = "All sectors"
 DEFAULTS = {"a": "HD", "b": "SHW", "sector_a": ANY, "sector_b": ANY, "entry": 2.0, "stop": 4.0,
             "use_stop": True, "forms": [2, 3], "tried": set()}
@@ -46,6 +52,11 @@ def swap():
 def use_preset(name):
     ss.entry, ss.stop = PRESETS[name]
     ss.use_stop = True
+
+
+def use_example(a, b):
+    ss.a, ss.b = a, b
+    ss.sector_a = ss.sector_b = ANY
 
 
 universe = load_universe()
@@ -121,6 +132,35 @@ with st.sidebar:
 st.title("⚖️ Pair Trading Lab")
 st.write("Pick two stocks and see how a simulated pairs trade would have gone, using only "
          "information available at the time.")
+
+for col, (title, text) in zip(st.columns(3), [
+        ("1. Learn", "Each January, the strategy studies past prices to find the usual gap between "
+                     "the two stocks, and tests whether they are really linked."),
+        ("2. Open", "When the gap gets unusually wide, it buys the stock that looks cheap and "
+                    "shorts the one that looks expensive."),
+        ("3. Close", "It takes profit when the gap returns to normal, or gives up at the stop loss "
+                     "if the gap keeps growing.")]):
+    with col.container(border=True):
+        st.markdown(f"**{title}**")
+        st.caption(text)
+
+with st.expander("📖 Key terms"):
+    st.markdown("""
+- **Gap (z):** how far apart the two stocks are compared with normal. 0 is normal; 2 is unusually wide.
+- **Shorting:** selling borrowed shares, which makes money if the price falls.
+- **Stop loss:** the gap at which the strategy accepts a loss and closes the trade.
+- **Learning period:** the past years studied before each trading year. The strategy never sees the future.
+- **Link test:** checks whether the gap tends to return to normal (an Engle-Granger cointegration test).
+  If a pair fails, no new trades open that year.
+""")
+
+st.markdown("**Start with an example, or choose your own pair below**")
+for row in (EXAMPLES[:3], EXAMPLES[3:]):
+    for col, (name, a, b) in zip(st.columns(3), row):
+        col.button(name, key=f"example_{a}_{b}", on_click=use_example, args=(a, b), width="stretch",
+                   type="primary" if (ss.a, ss.b) == (a, b) else "secondary")
+st.caption("Examples are familiar names, not recommendations. HD + SHW and KO + DUK were found by "
+           "searching 2015–2024 prices, so their results over those years benefit from hindsight.")
 
 left, middle, right = st.columns([5, 1, 5], vertical_alignment="bottom")
 x = stock_picker(left, "First stock", "a")
