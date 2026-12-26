@@ -10,7 +10,7 @@ Pairs-trading research project (student project, Python + Jupyter).
 - Avoid look-ahead bias: parameters (β, μ, σ) are estimated on the formation window only and then frozen.
 - Notebooks keep explanatory markdown (math in LaTeX) between code cells. Keep that style.
 
-## Project recap (as of 2026-12-01)
+## Project recap (as of 2026-12-26)
 
 Use this section instead of re-reading the repo. Open a source file only when the task touches it.
 Never read `.ipynb` files whole (embedded PNGs are huge): extract cell sources and text outputs
@@ -25,9 +25,13 @@ with a short `json` script. Strategy rules and cost assumptions are in `README.m
 - `backtest_window(logp, x, y, form_start, trade_start, trade_end, entry=2.0, z_exit=0.0, stop=None,
   capital=100_000, borrow_fee=0.003, tc_bps=5.0, p_max=0.05)` -> `(info, daily)`
 - `walk_forward(logp, x, y, form_years, trade_years, **kw)` -> `(summary, daily)`, one window per year
+- `performance_metrics(daily, capital=100_000)` -> Series: % returns, vol, Sharpe and its SE, max drawdown,
+  time in market, win rate. All days count, returns are additive (fixed capital), no risk-free rate
+- `trade_log(daily, capital=100_000)` -> one row per round-trip trade
 
 `stop` defaults to `None`, but every result below uses `stop=4`. The notebooks still define their
-own copies of these functions rather than importing the package.
+own copies of these functions rather than importing the package, except that `hd-shw.ipynb` imports
+the two metrics functions.
 
 ### Findings so far (data 2015-01-01 to 2024-12-31)
 
@@ -46,6 +50,15 @@ own copies of these functions rather than importing the package.
    | 3 yr | 2019 (+6,486), 2021 (+3,825), 2022 (-1,209) | +$9,103 |
 
    Two trades in each traded year. Neither 2023 nor 2024 passes the test at any formation length.
+5. **HD-SHW relative metrics** (2018-2024, idle days included):
+
+   | Formation | Total return | Ann. return | Ann. vol | Sharpe (SE) | Max drawdown | In market |
+   |---|---|---|---|---|---|---|
+   | 2 yr | 1.08% | 0.15% | 4.92% | 0.03 (0.38) | -8.42% | 16.7% |
+   | 3 yr | 9.10% | 1.30% | 4.66% | 0.28 (0.38) | -7.55% | 16.9% |
+
+   Neither Sharpe is distinguishable from 0. Win rate is 50% in both. All three losing 3-yr trades
+   were still open at year end and force-closed.
 
 ### Caveats when interpreting results
 
@@ -54,7 +67,7 @@ own copies of these functions rather than importing the package.
 - The screen has no multiple-testing correction, and its tests are correlated (shared stocks).
 - Few trades (4 and 6 in total), so the totals are weak evidence. Formation lengths were
   compared on the same data.
-- No Sharpe, drawdown or benchmark has been computed.
+- No benchmark has been computed.
 - Entry has no upper bound: with |z| already above `stop`, a position opens and can be stopped next day.
 
 ### Open items
@@ -62,6 +75,8 @@ own copies of these functions rather than importing the package.
 - Screening notebook: the HD-SHW subsample (2015-19 vs 2020-24) and half-life cells have saved
   `NameError` outputs from running out of order. Rerun top to bottom.
 - `hd-shw.ipynb` has no written conclusion.
+- Long-term goal: turn `hd-shw.ipynb` into one function/interface. Inputs: two tickers, capital,
+  strategy settings, formation period(s), start and end year. Outputs: clean plots, P&L and metrics.
 
 ### Keeping this current
 

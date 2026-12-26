@@ -6,6 +6,7 @@ Reusable versions of the code developed in the notebooks under
 from .data import load_log_prices
 from .coint import eg_test, half_life, screen_pairs
 from .backtest import backtest_window, walk_forward
+from .metrics import performance_metrics, trade_log
 
 __all__ = [
     "load_log_prices",
@@ -14,4 +15,6 @@ __all__ = [
     "screen_pairs",
     "backtest_window",
     "walk_forward",
+    "performance_metrics",
+    "trade_log",
 ]

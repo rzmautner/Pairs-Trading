@@ -16,6 +16,7 @@ src/pairs_trading/                 # reusable code pulled out of the notebooks
   data.py      load_log_prices()
   coint.py     eg_test(), half_life(), screen_pairs()
   backtest.py  backtest_window(), walk_forward()
+  metrics.py   performance_metrics(), trade_log()
 tests/                             # offline tests on synthetic cointegrated data
 ```
 
@@ -46,12 +47,14 @@ tests/                             # offline tests on synthetic cointegrated dat
 ## Using the package in notebooks
 
 ```python
-from pairs_trading import load_log_prices, eg_test, walk_forward
+from pairs_trading import load_log_prices, performance_metrics, trade_log, walk_forward
 
 logp = load_log_prices(["HD", "SHW"], start="2015-01-01", end="2025-01-01")
 summary, daily = walk_forward(logp, "HD", "SHW", form_years=2,
                               trade_years=range(2018, 2025), stop=4)
 summary[["p_value", "traded", "n_trades", "net_pnl", "return_%"]]
+performance_metrics(daily)   # % return, volatility, Sharpe, max drawdown, win rate
+trade_log(daily)             # one row per round-trip trade
 ```
 
 ## Strategy (as implemented)

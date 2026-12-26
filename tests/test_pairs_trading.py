@@ -3,7 +3,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pairs_trading import backtest_window, eg_test, half_life, screen_pairs, walk_forward
+from pairs_trading import (backtest_window, eg_test, half_life, performance_metrics,
+                           screen_pairs, trade_log, walk_forward)
 
 
 @pytest.fixture
@@ -67,3 +68,34 @@ def test_walk_forward_shapes(synthetic_logp):
     assert list(summary.index) == [2018, 2019, 2020]
     assert set(daily["year"]) == {2018, 2019, 2020}
     assert "return_%" in summary
+
+
+def test_performance_metrics_known_values():
+    daily = pd.DataFrame({"net": [0.0, -10.0, 30.0, -5.0, 0.0],
+                          "position": [0, 1, 1, 0, 0]},
+                         index=pd.bdate_range("2020-01-01", periods=5))
+    m = performance_metrics(daily, capital=1_000)
+    r = np.array([0, -0.01, 0.03, -0.005, 0])
+    assert m["total_return_%"] == pytest.approx(1.5)
+    assert m["sharpe"] == pytest.approx(r.mean() / r.std(ddof=1) * np.sqrt(252))
+    assert m["max_drawdown_%"] == pytest.approx(-1.0)   # the opening loss counts
+    assert m["time_in_market_%"] == pytest.approx(40)
+    assert m["n_trades"] == 1
+    assert m["avg_trade_%"] == pytest.approx(1.5)
+
+
+def test_trade_log_matches_backtest(synthetic_logp):
+    summary, daily = walk_forward(synthetic_logp, "X", "Y", form_years=2,
+                                  trade_years=range(2018, 2021), stop=4)
+    trades = trade_log(daily)
+    assert len(trades) == summary["n_trades"].sum()
+    assert trades["net_pnl"].sum() == pytest.approx(summary["net_pnl"].sum())
+
+
+def test_metrics_undefined_without_trades(synthetic_logp):
+    _, daily = walk_forward(synthetic_logp, "X", "W", form_years=2,
+                            trade_years=range(2018, 2021), p_max=1e-12)
+    m = performance_metrics(daily)
+    assert m["total_return_%"] == 0
+    assert m["n_trades"] == 0
+    assert np.isnan(m["sharpe"]) and np.isnan(m["win_rate_%"])
