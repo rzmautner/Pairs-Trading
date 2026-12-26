@@ -28,6 +28,14 @@ with a short `json` script. Strategy rules and cost assumptions are in `README.m
 - `performance_metrics(daily, capital=100_000)` -> Series: % returns, vol, Sharpe and its SE, max drawdown,
   time in market, win rate. All days count, returns are additive (fixed capital), no risk-free rate
 - `trade_log(daily, capital=100_000)` -> one row per round-trip trade
+- `PairsConfig(form_years, start_year, end_year, entry, z_exit, stop=4.0, year_end="keep", max_days, require_test, ...)`
+  and `simulate(logp, x, y, cfg)` -> `(years, daily, trades)`: continuous engine used by the app.
+  `year_end`: `keep` (entry β, μ, σ), `update` (new year's values), `close` (same as `walk_forward`)
+- `verdict(...)`, `describe_trade(...)` -> plain-English text; `load_universe()` -> S&P 500 names and sectors
+- `charts.py` (Plotly, imported separately, needs the `app` extra)
+
+**App**: `app.py` (Streamlit, `streamlit run app.py`) holds only interface code; logic stays in the package.
+`tests/test_app.py` drives it offline. Aim: simulated trading for people who don't code, with more strategies later.
 
 `stop` defaults to `None`, but every result below uses `stop=4`. The notebooks still define their
 own copies of these functions rather than importing the package, except that `hd-shw.ipynb` imports
@@ -59,6 +67,15 @@ the two metrics functions.
 
    Neither Sharpe is distinguishable from 0. Win rate is 50% in both. All three losing 3-yr trades
    were still open at year end and force-closed.
+6. **HD-SHW year-end rule** (`simulate`, stop 4, 2018-2024, total net P&L):
+
+   | Formation | close | keep | update |
+   |---|---|---|---|
+   | 2 yr | +$1,079 | +$479 | +$8,163 |
+   | 3 yr | +$9,103 | +$1,013 | +$22,912 (Sharpe 0.52) |
+
+   Results hinge on this rule with only 4-6 trades. `keep` is the default on principle, not on P&L:
+   do not switch to `update` because it scored best.
 
 ### Caveats when interpreting results
 
@@ -67,16 +84,16 @@ the two metrics functions.
 - The screen has no multiple-testing correction, and its tests are correlated (shared stocks).
 - Few trades (4 and 6 in total), so the totals are weak evidence. Formation lengths were
   compared on the same data.
-- No benchmark has been computed.
-- Entry has no upper bound: with |z| already above `stop`, a position opens and can be stopped next day.
+- The only benchmark is an optional SPY line in the app.
+- In `backtest_window`, entry has no upper bound (`simulate` has one): with |z| already above `stop`, a position opens and can be stopped next day.
 
 ### Open items
 
 - Screening notebook: the HD-SHW subsample (2015-19 vs 2020-24) and half-life cells have saved
   `NameError` outputs from running out of order. Rerun top to bottom.
 - `hd-shw.ipynb` has no written conclusion.
-- Long-term goal: turn `hd-shw.ipynb` into one function/interface. Inputs: two tickers, capital,
-  strategy settings, formation period(s), start and end year. Outputs: clean plots, P&L and metrics.
+- App ideas agreed but not built: hidden "final exam" years revealed once settings are chosen, more
+  strategies, a code-friendly mode. Before hosting it publicly, check Yahoo's terms and rate limits.
 
 ### Keeping this current
 

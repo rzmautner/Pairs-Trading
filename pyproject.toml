@@ -17,9 +17,13 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "ipykernel", "jinja2"]
+app = ["streamlit>=1.50", "plotly"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+pairs_trading = ["universe.csv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
